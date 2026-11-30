@@ -173,12 +173,12 @@ cd frontend && npm install && npm run dev    # http://localhost:5173
 ## 6. 알려진 한계 / 다음 단계
 
 - 타설 시각 자동 추정은 단순 규칙이라 틀릴 수 있습니다. 실제 시각 입력을 권장합니다.
-- 협력사 DB 실시간 연동은 아직 없습니다.
+- 협력사 센서 데이터는 Databricks Delta Sharing으로 `DELTA_SYNC_INTERVAL_MIN`(기본 10분)마다 자동 수집합니다 (`.env`의 `DELTA_SHARE_FILE`을 채워야 켜짐, `backend/app/delta_sync.py`).
 - 알림 메일 자동 발송은 `.env`의 `SMTP_*`를 채워야 켜집니다 (비우면 대시보드에서 메일 초안만). 설정 확인은 관리자로 로그인 후 http://localhost:8000/docs 의 `POST /api/notify/test`(시험 메일)·`POST /api/notify/run`(지금 확인)으로 합니다.
 - **장애 알림**: 센서 자동 수집·기상청 예보 받기가 60분 넘게 계속 실패하면 `ALERT_EMAILS`(비우면 보내는 주소)로 메일을 보냅니다. 고쳐지지 않으면 24시간마다 다시, 복구되면 '복구' 메일을 보냅니다 (`backend/app/health.py`). 서버 전체가 꺼진 경우는 알릴 수 없으므로 외부 감시 서비스를 함께 쓰는 것을 권합니다.
 - 권한 3단계와 각 권한의 범위는 고객 협의 전 초안입니다.
 - 로그인은 쓰는 동안 자동 연장되고, 마지막 사용 후 `SESSION_HOURS`(기본 12시간)가 지나거나 로그인 후 `SESSION_MAX_DAYS`(기본 7일)가 지나면 다시 로그인해야 합니다.
 - 로그인 실패가 쌓이면 잠깁니다: 같은 ID·같은 IP 10분 안에 5번, 같은 IP 20번, 같은 ID 30번 → 10분 (DB에 기록, 재시작해도 유지).
 - 데이터를 바꾸는 요청과 로그인 성공·실패는 `audit_log` 테이블에 남습니다 (누가·언제·무엇을·결과, 비밀번호는 가림).
-  관리자는 `GET /api/audit?user=&action=&target=` 로 조회할 수 있습니다. 화면은 아직 없습니다.
+  관리자는 **변경 기록** 메뉴(`/admin/audit`)나 `GET /api/audit?user=&action=&target=` 로 조회할 수 있습니다. 회차별 기록은 회차 › 설정 탭에 있습니다.
 - 배합 정보가 회차마다 다르면 예측이 흔들립니다. 배합표가 들어오면 모델에 반영할 예정입니다.
