@@ -3,7 +3,7 @@
 //   CompareStrengthChart 여러 회차를 같은 축에: 회차별 고유 색, 실측은 진한 실선, 예측은 옅은 점선
 //   TempChart / CompareTempChart  콘크리트 내부온도
 import type { Milestone, Prediction } from "../api/client";
-import { fmtAge, fmtDateTime, hoursBetween, nowKst } from "../format";
+import { escapeHtml, fmtAge, fmtDateTime, hoursBetween, nowKst } from "../format";
 import { Chart, NARROW_LEGEND, NARROW_SIDE, NARROW_Y_AXIS, useChartTheme, useNarrow } from "./Chart";
 import { LineColors, useLineColors } from "./chartColors";
 
@@ -61,7 +61,7 @@ const LEGEND_HELP: Record<string, string> = {
 const legendTip = {
   show: true,
   formatter: (p: { name: string }) =>
-    LEGEND_HELP[p.name] ? `<b>${p.name}</b><br/><span style="display:inline-block;max-width:260px;white-space:normal">${LEGEND_HELP[p.name]}</span>` : p.name,
+    LEGEND_HELP[p.name] ? `<b>${escapeHtml(p.name)}</b><br/><span style="display:inline-block;max-width:260px;white-space:normal">${LEGEND_HELP[p.name]}</span>` : escapeHtml(p.name),
 };
 
 /** 목표 강도 가로선: 예측 결과의 기준들 (회차 설정에 따른 해체 기준 + 설계강도). 같은 값은 한 번만. 선마다 사용자가 고른 색 */
@@ -188,7 +188,7 @@ export function CompareStrengthChart({ items, height = 400 }: { items: CompareIt
         if (p.seriesType === "scatter") return Math.abs(p.value[0] - x) < 0.3;
         if (seen.has(p.seriesName) || Math.abs(p.value[0] - x) > 0.5) return false;
         seen.add(p.seriesName); return true;
-      }).map((p) => `${p.marker}${p.seriesName}${p.seriesType === "scatter" ? " 공시체" : ""} <b>${f1(p.value[1])} MPa</b>`);
+      }).map((p) => `${p.marker}${escapeHtml(p.seriesName)}${p.seriesType === "scatter" ? " 공시체" : ""} <b>${f1(p.value[1])} MPa</b>`);
       return [`<b>타설 후 ${fmtAge(x * 24)}</b>`, ...rows].join("<br/>");
     } },
     // 좁은 화면은 회차가 많아도 범례를 스크롤로 한 줄 유지 (여러 줄이면 그래프가 너무 낮아진다)

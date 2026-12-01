@@ -50,3 +50,9 @@ export function fmtSensorSpan(first: string, last: string, buckets: number): str
   const days = buckets / 144;   // 10분 칸 144개 = 하루
   return `${first.slice(0, 10)} ~ ${last.slice(0, 10)} · ${days < 10 ? days.toFixed(1) : Math.round(days)}일치`;
 }
+
+/** 그래프 말풍선처럼 HTML 문자열에 사용자가 입력한 글자(회차 이름 등)를 넣을 때 쓴다.
+ *  "<b>" 같은 글자가 태그로 실행되지 않고 글자 그대로 보이게 바꾼다 (스크립트 삽입 방지). */
+export function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
