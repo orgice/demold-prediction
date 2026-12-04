@@ -19,7 +19,7 @@ import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from . import criteria, guideline, maturity
+from . import criteria, embedding, guideline, maturity
 from .db import engine
 from .models import Pour
 
@@ -27,6 +27,8 @@ from .models import Pour
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "").rstrip("/")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
 LLM_MODEL = os.environ.get("LLM_MODEL", "qwen")
+# 서버 종류: 비우면 팀 서버(Qwen), azure 면 Azure OpenAI (/openai/v1). 인증 헤더와 보낼 수 있는 옵션이 다르다
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "").strip().lower()
 MAX_STEPS = 6          # 무한 반복 방지: LLM 호출은 질문당 최대 6번
 HISTORY_LIMIT = 10     # 이전 대화는 최근 10개 메시지만 보낸다 (토큰 절약)
 
@@ -235,13 +237,16 @@ def call_llm_stream(messages: list[dict]):
     """
     if not LLM_BASE_URL or not LLM_API_KEY:
         raise AgentError("LLM_BASE_URL / LLM_API_KEY 가 설정되지 않았습니다. webapp/.env 를 확인하세요.")
-    body = json.dumps({
-        "model": LLM_MODEL, "messages": messages, "tools": TOOLS,
-        "temperature": 0, "max_tokens": 800, "stream": True,
-        "chat_template_kwargs": {"enable_thinking": False},   # 생각 과정 끔 → 응답 약 4배 빠름
-    }).encode()
+    if LLM_PROVIDER == "azure":
+        # Azure 는 모르는 옵션(chat_template_kwargs)을 받지 않고, max_tokens 대신 max_completion_tokens 를 쓴다.
+        # GPT-6 계열은 reasoning_effort 를 none 으로 적어야 이 주소에서 도구를 부를 수 있다
+        options = {"max_completion_tokens": 1500, "reasoning_effort": "none"}
+    else:
+        options = {"temperature": 0, "max_tokens": 800,
+                   "chat_template_kwargs": {"enable_thinking": False}}   # 생각 과정 끔 → 응답 약 4배 빠름
+    body = json.dumps({"model": LLM_MODEL, "messages": messages, "tools": TOOLS, "stream": True, **options}).encode()
     req = urllib.request.Request(f"{LLM_BASE_URL}/chat/completions", data=body, headers={
-        "Authorization": f"Bearer {LLM_API_KEY}", "Content-Type": "application/json",
+        **embedding.auth_header(), "Content-Type": "application/json",
         # 서버 앞단(Cloudflare)이 파이썬 기본 User-Agent 를 봇으로 보고 403(1010)으로 막는다
         "User-Agent": "demold-assistant/0.1"})
     content, calls = "", {}   # calls: index → {"id", "type", "function": {"name", "arguments"}}

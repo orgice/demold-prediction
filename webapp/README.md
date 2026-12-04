@@ -63,6 +63,10 @@ http로 들어오면 https로 자동으로 넘기고, HTTPS로 들어온 로그�
 8080·8000·3306 포트는 기본 설정에서 이 컴퓨터(127.0.0.1) 안에서만 열립니다. 밖에서는 caddy 의 443·80 으로만 들어옵니다.
 같은 네트워크의 다른 기기에서 http://<IP>:8080 으로 보고 싶을 때만 `docker-compose.override.yml` 로 포트를 따로 엽니다 (운영 서버에서는 금지).
 
+### Azure에 설치하기
+
+서버 만들기부터 백업, AI 상담·알림 메일 켜고 끄기까지 [deploy/azure/README.md](deploy/azure/README.md)를 따라 하면 됩니다.
+
 ### 초기 데이터 넣기 (처음 한 번)
 
 실제 데이터는 저장소에 없습니다. 데이터가 있다면:
@@ -78,6 +82,8 @@ docker compose exec backend python -m scripts.seed /seed/sensors
 여러 번 실행해도 중복으로 들어가지 않습니다. 데이터 없이 띄워도 **데이터 업로드** 화면에서 CSV를 올려 쓸 수 있습니다.
 
 ### AI 상담 설정 (선택)
+
+주소나 키를 비우면 AI 상담이 꺼지고 화면에서 메뉴가 사라집니다. Azure OpenAI는 `LLM_PROVIDER=azure`로 씁니다.
 
 `.env`에 OpenAI 호환 LLM 서버를 넣습니다 (`/v1/chat/completions`, tool calling 지원 모델 필요).
 

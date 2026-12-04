@@ -211,6 +211,7 @@ class UserOut(BaseModel):
     role: Role
     active: bool
     created_at: datetime
+    ai_enabled: bool = False   # 사용자 속성이 아니라 서버 설정. 화면이 AI 상담 메뉴를 보일지 정하는 데 쓴다
 
 
 class UserIn(BaseModel):

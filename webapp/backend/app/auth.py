@@ -15,7 +15,7 @@ from fastapi import Depends, HTTPException, Request
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from .config import ADMIN_ID, ADMIN_NAME, ADMIN_PASSWORD, SESSION_HOURS, SESSION_MAX_DAYS
+from .config import ADMIN_ID, ADMIN_NAME, ADMIN_PASSWORD, AI_ENABLED, SESSION_HOURS, SESSION_MAX_DAYS
 from .db import SessionLocal, get_session
 from .models import AppUser, UserSession
 from .schemas import UserOut
@@ -31,7 +31,8 @@ def at_least(role: str, need: str) -> bool:
 
 
 def to_out(u: AppUser) -> UserOut:
-    return UserOut(id=u.login_id, name=u.name, role=u.role, active=u.active, created_at=u.created_at)
+    return UserOut(id=u.login_id, name=u.name, role=u.role, active=u.active, created_at=u.created_at,
+                   ai_enabled=AI_ENABLED)
 
 
 EXTEND_STEP = timedelta(minutes=5)   # 연장은 5분에 한 번만 DB에 쓴다 (요청마다 쓰지 않게)

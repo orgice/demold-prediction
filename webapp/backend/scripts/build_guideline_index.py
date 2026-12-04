@@ -11,6 +11,7 @@
 결과: ① app/data/guideline_chunks.json (원문 내용이라 저장소에 올리지 않음)
       ② knowledge/summary_index.json   (팀이 쓴 요약이라 저장소에 올림)
    검색은 ①이 있으면 ①, 없으면 ②를 쓴다 (app/guideline.py).
+--summary --local 은 ②를 ① 자리에 저장한다 (다른 임베딩 모델을 쓰는 서버에서 저장소 파일을 바꾸지 않으려고).
 임베딩 서버를 못 쓰면 --no-embed 로 조각만 만든다 (그때 검색은 키워드 검색만 한다).
 """
 from __future__ import annotations
@@ -23,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # webapp/backend → app 패키지
 from app import embedding  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[1].parent.parent   # 컨테이너(/app)에서는 / 가 된다
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 PDF = Path(ARGS[0]) if ARGS else ROOT / "private_data" / "거푸집 및 동바리 해체 가이드라인.pdf"
 OUT = Path(__file__).resolve().parents[1] / "app" / "data" / "guideline_chunks.json"
@@ -144,7 +145,7 @@ def build():
         out["embed_model"] = embedding.MODEL
         print(f"임베딩 {len(vecs)}개 ({embedding.MODEL}, {len(vecs[0])}차원)")
 
-    out_path = SUMMARY_OUT if use_summary else OUT
+    out_path = SUMMARY_OUT if use_summary and "--local" not in sys.argv else OUT
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, ensure_ascii=False))
     print(f"{len(chunks)} chunks → {out_path}")

@@ -15,6 +15,7 @@ import urllib.request
 BASE_URL = os.environ.get("LLM_BASE_URL", "").rstrip("/")
 API_KEY = os.environ.get("LLM_API_KEY", "")
 MODEL = os.environ.get("EMBED_MODEL", "qwen-embedding")
+PROVIDER = os.environ.get("LLM_PROVIDER", "").strip().lower()   # azure 또는 비움 (agent.py 와 같은 값)
 TIMEOUT_S = 8          # 질문 임베딩이 이보다 늦으면 포기하고 키워드 검색만 쓴다
 
 
@@ -22,11 +23,16 @@ class EmbeddingError(RuntimeError):
     """임베딩 서버 설정이 없거나 호출에 실패했을 때."""
 
 
+def auth_header() -> dict:
+    """API 키를 담는 헤더. Azure OpenAI 는 api-key, 그 밖의 서버는 Authorization: Bearer."""
+    return {"api-key": API_KEY} if PROVIDER == "azure" else {"Authorization": f"Bearer {API_KEY}"}
+
+
 def _call(texts: list[str], timeout: float) -> list[list[float]]:
     if not BASE_URL or not API_KEY:
         raise EmbeddingError("LLM_BASE_URL / LLM_API_KEY 가 설정되지 않았습니다.")
     req = urllib.request.Request(f"{BASE_URL}/embeddings", data=json.dumps({"model": MODEL, "input": texts}).encode(),
-                                 headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json",
+                                 headers={**auth_header(), "Content-Type": "application/json",
                                           "User-Agent": "demold-assistant/0.1"})   # 파이썬 기본 UA 는 Cloudflare 가 막는다
     try:
         with urllib.request.urlopen(req, timeout=timeout) as res:

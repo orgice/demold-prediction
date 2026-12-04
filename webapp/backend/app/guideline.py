@@ -57,6 +57,8 @@ def _index():
     # idf: 적은 문서에만 나오는 단어일수록 점수가 크다 (흔한 단어는 덜 중요)
     idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
     vecs = [c.pop("vec") for c in chunks] if all("vec" in c for c in chunks) else None
+    if data.get("embed_model", embedding.MODEL) != embedding.MODEL:
+        vecs = None   # 다른 임베딩 모델로 만든 벡터와는 비교할 수 없다 → 키워드 검색만 (색인을 다시 만들면 켜진다)
     return data["source"], chunks, docs, lengths, sum(lengths) / n, idf, vecs
 
 

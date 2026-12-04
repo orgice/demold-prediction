@@ -9,7 +9,7 @@
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, MEMBER_LABEL, Pour, Prediction, StrengthTest, StrengthTestIn } from "../api/client";
-import { useCanEdit } from "../auth/AuthContext";
+import { useAuth, useCanEdit } from "../auth/AuthContext";
 import { Chart, sensorColor, useChartTheme } from "../components/Chart";
 import { ErrorBox, Info, Loading, memberMilestones, MilestoneRow, NO_START_VIEWER_MSG, targetState, useAsync } from "../components/common";
 import { StrengthChart, TempChart, testPoints } from "../components/StrengthChart";
@@ -30,6 +30,7 @@ export default function PourDetail() {
   const tabs = canEdit ? TABS : TABS.filter(([k]) => k !== "settings");   // 설정 탭은 전부 편집이라 보기 계정에게 숨김
   const tab = (tabs.find(([k]) => k === params.get("tab"))?.[0] ?? "predict") as Tab;
   const setTab = (t: Tab) => setParams(t === "predict" ? {} : { tab: t }, { replace: true });
+  const aiOn = useAuth().user?.ai_enabled !== false;   // AI 상담을 쓰지 않는 서버면 질문 버튼을 숨긴다
   const [version, setVersion] = useState(0); // 저장 후 예측 다시 계산
   // 다른 탭에서 저장하면: 회차 정보를 다시 불러오고, 강도 예측도 새로 계산하게 한다
   const changed = () => { pour.reload(); setVersion((v) => v + 1); };
@@ -56,7 +57,7 @@ export default function PourDetail() {
           </div>
         </div>
         {/* 선택 회차를 AI 상담으로 넘긴다 (DESIGN.md 12.5) */}
-        <Link to={`/assistant?pour=${p.id}`} className="btn">이 타설에 질문하기</Link>
+        {aiOn && <Link to={`/assistant?pour=${p.id}`} className="btn">이 타설에 질문하기</Link>}
       </div>
       <div className="tabs">
         {tabs.map(([k, label]) => (

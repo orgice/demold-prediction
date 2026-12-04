@@ -33,6 +33,9 @@ SEED_TEST_USERS = os.environ.get("SEED_TEST_USERS", "false").lower() == "true"
 # 다른 주소의 화면이 이 API를 부를 수 있게 허용할 주소 (쉼표 구분). 같은 주소(nginx·vite 프록시)면 필요 없다
 CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 
+# AI 상담 사용 여부: LLM 서버 주소와 키가 모두 있을 때만 켜진다. 꺼져 있으면 화면에서 AI 메뉴를 숨긴다 (연결은 agent.py)
+AI_ENABLED = bool(os.environ.get("LLM_BASE_URL", "").strip() and os.environ.get("LLM_API_KEY", "").strip())
+
 # ---- 알림 메일 자동 발송 (notify.py) ----
 # SMTP_HOST 를 비워 두면 자동 발송은 꺼지고 화면에서 메일 초안만 연다
 SMTP_HOST = os.environ.get("SMTP_HOST", "").strip()
