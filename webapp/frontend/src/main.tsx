@@ -51,6 +51,7 @@ function UserBox() {
 /** 앱 전체 틀: 위쪽 메뉴 + 주소에 맞는 화면 */
 function Shell() {
   const { user } = useAuth();
+  const aiOn = user?.ai_enabled !== false;   // AI 상담을 쓰지 않는 서버면 메뉴와 화면을 숨긴다
   const showNav = !!user;   // 미로그인이면 메뉴를 숨긴다 (로그인 화면만 보임)
   const guard = (el: JSX.Element) => <RequireAuth>{el}</RequireAuth>;
   return (
@@ -62,7 +63,7 @@ function Shell() {
             <NavLink to="/" end>대시보드</NavLink>
             <NavLink to="/pours">타설 이력</NavLink>
             <NavLink to="/sensors">센서 데이터</NavLink>
-            <NavLink to="/assistant">AI 상담</NavLink>
+            {aiOn && <NavLink to="/assistant">AI 상담</NavLink>}
             {user?.role === "admin" && <NavLink to="/admin/users">사용자 관리</NavLink>}
             {user?.role === "admin" && <NavLink to="/admin/audit">변경 기록</NavLink>}
           </nav>
@@ -75,7 +76,7 @@ function Shell() {
         <Route path="/dashboard" element={guard(<Dashboard />)} />
         <Route path="/pours" element={guard(<PourList />)} />
         <Route path="/pours/:id" element={guard(<PourDetail />)} />
-        <Route path="/assistant" element={guard(<Assistant />)} />
+        <Route path="/assistant" element={guard(aiOn ? <Assistant /> : <Navigate to="/" replace />)} />
         <Route path="/sensors" element={guard(<Sensors />)} />
         <Route path="/upload" element={<Navigate to="/sensors" replace />} />
         <Route path="/account" element={<RequireAuth role="viewer"><MyAccount /></RequireAuth>} />

@@ -107,7 +107,7 @@ export default function AdminUsers() {
           {ROLE_ORDER.map((r) => (
             <div key={r} className="role-guide-item">
               <div className="role-title"><span className={`badge role-${r}`}>{ROLE_INFO[r].label}</span> {ROLE_INFO[r].summary}</div>
-              <ul className="role-can">{ROLE_INFO[r].can.map((c) => <li key={c}>{c}</li>)}</ul>
+              <ul className="role-can">{ROLE_INFO[r].can.filter((c) => me?.ai_enabled !== false || !c.startsWith("AI 상담")).map((c) => <li key={c}>{c}</li>)}</ul>
             </div>
           ))}
         </div>

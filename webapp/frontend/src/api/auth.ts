@@ -16,6 +16,7 @@ export interface User {
   role: Role;
   active: boolean;     // false 면 사용 중지 (로그인 불가)
   created_at: string;  // 현지 시각 "YYYY-MM-DDTHH:MM:SS"
+  ai_enabled?: boolean; // 서버 설정: AI 상담을 쓰는지. false 면 메뉴를 숨긴다
 }
 
 export interface NewUser { id: string; name: string; role: Role; password: string }

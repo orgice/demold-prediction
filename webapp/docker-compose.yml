@@ -32,7 +32,8 @@ services:
       CLIMATE_STATION: ${CLIMATE_STATION:-}   # 평년 기온용 가까운 ASOS 관측소 번호
       GRAM_SENSORS: ${GRAM_SENSORS:-}
       HIDDEN_SENSORS: ${HIDDEN_SENSORS:-}
-      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}         # azure 면 Azure OpenAI, 비우면 그 밖의 OpenAI 호환 서버
+      LLM_BASE_URL: ${LLM_BASE_URL:-}         # 비우면 AI 상담 끔 (화면에서 메뉴도 숨김)
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-qwen}
       EMBED_MODEL: ${EMBED_MODEL:-qwen-embedding}
